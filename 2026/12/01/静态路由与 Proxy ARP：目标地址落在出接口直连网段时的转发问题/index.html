@@ -1,0 +1,1010 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="https://xinhaojin.github.io/imgs-host/20220927/微信图片_20220927182507.4ay763op1fc0.jpg">
+  <link rel="icon" href="https://xinhaojin.github.io/imgs-host/20220927/微信图片_20220927182507.4ay763op1fc0.jpg">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="xinhaojin">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="静态路由与 Proxy ARP：目标地址落在出接口直连网段时的转发问题一、问题背景网络中存在一台外联路由器（锐捷设备），其某个接口连接网段 192.168.14.0&#x2F;24。 防火墙上有一个虚地址 192.168.14.3，但该地址实际位于防火墙后面，并不处于外联路由器接口所在的二层广播域。 网络访问关系如下：  192.168.14.3 主动访问 192.168.14.1。 192.168.14.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="静态路由与 Proxy ARP：目标地址落在出接口直连网段时的转发问题">
+<meta property="og:url" content="https://xinhaojin.github.io/2026/12/01/%E9%9D%99%E6%80%81%E8%B7%AF%E7%94%B1%E4%B8%8E%20Proxy%20ARP%EF%BC%9A%E7%9B%AE%E6%A0%87%E5%9C%B0%E5%9D%80%E8%90%BD%E5%9C%A8%E5%87%BA%E6%8E%A5%E5%8F%A3%E7%9B%B4%E8%BF%9E%E7%BD%91%E6%AE%B5%E6%97%B6%E7%9A%84%E8%BD%AC%E5%8F%91%E9%97%AE%E9%A2%98/index.html">
+<meta property="og:site_name" content="xinhaojin&#39;s blog">
+<meta property="og:description" content="静态路由与 Proxy ARP：目标地址落在出接口直连网段时的转发问题一、问题背景网络中存在一台外联路由器（锐捷设备），其某个接口连接网段 192.168.14.0&#x2F;24。 防火墙上有一个虚地址 192.168.14.3，但该地址实际位于防火墙后面，并不处于外联路由器接口所在的二层广播域。 网络访问关系如下：  192.168.14.3 主动访问 192.168.14.1。 192.168.14.">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T11:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T11:17:28.268Z">
+<meta property="article:author" content="xinhaojin">
+<meta property="article:tag" content="网工">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>静态路由与 Proxy ARP：目标地址落在出接口直连网段时的转发问题 - xinhaojin&#39;s blog</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"xinhaojin.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":40,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":"596b73bb5b70c262b123e997b6686f49","google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2020-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+    <!-- Baidu Analytics -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        var _hmt = _hmt || [];
+        (function() {
+          var hm = document.createElement("script");
+          hm.src = "https://hm.baidu.com/hm.js?596b73bb5b70c262b123e997b6686f49";
+          var s = document.getElementsByTagName("script")[0];
+          s.parentNode.insertBefore(hm, s);
+        })();
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>xinhaojin&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="静态路由与 Proxy ARP：目标地址落在出接口直连网段时的转发问题"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-01 19:20" pubdate>
+          2026年12月1日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          18 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">静态路由与 Proxy ARP：目标地址落在出接口直连网段时的转发问题</h1>
+            
+              <p id="updated-time" class="note note-info" style="">
+                
+                  
+                    本文最后更新于 2026年12月1日 晚上
+                  
+                
+              </p>
+            
+            
+              <div class="markdown-body">
+                
+                <h1 id="静态路由与-Proxy-ARP：目标地址落在出接口直连网段时的转发问题"><a href="#静态路由与-Proxy-ARP：目标地址落在出接口直连网段时的转发问题" class="headerlink" title="静态路由与 Proxy ARP：目标地址落在出接口直连网段时的转发问题"></a>静态路由与 Proxy ARP：目标地址落在出接口直连网段时的转发问题</h1><h2 id="一、问题背景"><a href="#一、问题背景" class="headerlink" title="一、问题背景"></a>一、问题背景</h2><p>网络中存在一台外联路由器（锐捷设备），其某个接口连接网段 <code>192.168.14.0/24</code>。</p>
+<p>防火墙上有一个虚地址 <code>192.168.14.3</code>，但该地址实际位于防火墙后面，并不处于外联路由器接口所在的二层广播域。</p>
+<p>网络访问关系如下：</p>
+<ul>
+<li><code>192.168.14.3</code> 主动访问 <code>192.168.14.1</code>。</li>
+<li><code>192.168.14.1</code> 收到请求后，需要将回包发送至 <code>192.168.14.3</code>。</li>
+<li>外联路由器配置了指向 <code>192.168.14.3</code> 的静态路由，下一跳指向防火墙。</li>
+</ul>
+<p>实际测试发现：</p>
+<ul>
+<li>不开启接口 <code>ip proxy-arp</code>：回包不通。</li>
+<li>开启接口 <code>ip proxy-arp</code>：回包正常。</li>
+</ul>
+<p><strong>核心原因：发送端认为目标地址属于本地直连网段，因此直接 ARP 查询目标 IP，而不是将数据包交给网关。由于真实目标不在当前二层广播域，ARP 无法正常解析。开启 Proxy ARP 后，外联路由器代替目标 IP 应答，使数据包能够进入路由器的三层转发流程。</strong></p>
+<h2 id="二、首先理解三个不同的概念"><a href="#二、首先理解三个不同的概念" class="headerlink" title="二、首先理解三个不同的概念"></a>二、首先理解三个不同的概念</h2><h3 id="1-路由表选路"><a href="#1-路由表选路" class="headerlink" title="1. 路由表选路"></a>1. 路由表选路</h3><p>路由表决定 IP 数据包应该从哪个接口发出，以及应该交给哪个下一跳。</p>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">ip route 192.168.14.3 255.255.255.255 10.10.10.2<br></code></pre></td></tr></table></figure>
+
+<p>表示访问 <code>192.168.14.3</code> 时，将数据包交给下一跳 <code>10.10.10.2</code>。</p>
+<h3 id="2-ARP-地址解析"><a href="#2-ARP-地址解析" class="headerlink" title="2. ARP 地址解析"></a>2. ARP 地址解析</h3><p>ARP 用于将同一二层网络中的 IP 地址解析为 MAC 地址。</p>
+<p>例如，路由器需要将数据包交给下一跳 <code>10.10.10.2</code>，就需要查询：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">Who has 10.10.10.2?<br></code></pre></td></tr></table></figure>
+
+<p>ARP 是二层广播协议，广播无法跨越三层路由器。</p>
+<h3 id="3-Proxy-ARP（代理-ARP）"><a href="#3-Proxy-ARP（代理-ARP）" class="headerlink" title="3. Proxy ARP（代理 ARP）"></a>3. Proxy ARP（代理 ARP）</h3><p>Proxy ARP 是路由器代替其他网络中的目标 IP 地址响应 ARP 请求的机制。</p>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">Who has 192.168.14.3?<br></code></pre></td></tr></table></figure>
+
+<p>如果路由器判断自己能够通过其他接口到达 <code>192.168.14.3</code>，并且满足代理 ARP 条件，就可以使用自己的接口 MAC 地址进行应答。</p>
+<p>其含义是：</p>
+<p><strong>这个 IP 虽然不是我的，但你可以把发往这个 IP 的二层数据帧交给我，由我负责继续转发。</strong></p>
+<h2 id="三、为什么静态路由生效了，不开启-Proxy-ARP-仍然不通？"><a href="#三、为什么静态路由生效了，不开启-Proxy-ARP-仍然不通？" class="headerlink" title="三、为什么静态路由生效了，不开启 Proxy ARP 仍然不通？"></a>三、为什么静态路由生效了，不开启 Proxy ARP 仍然不通？</h2><p>这是整个问题最关键的地方。</p>
+<h3 id="1-发送端首先进行本地路由判断"><a href="#1-发送端首先进行本地路由判断" class="headerlink" title="1. 发送端首先进行本地路由判断"></a>1. 发送端首先进行本地路由判断</h3><p>假设：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">192.168.14.1/24<br>192.168.14.3<br></code></pre></td></tr></table></figure>
+
+<p><code>192.168.14.1</code> 访问 <code>192.168.14.3</code> 时，会发现目标地址属于自己的直连网段 <code>192.168.14.0/24</code>。</p>
+<p>因此，主机会认为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">192.168.14.3 是本地二层网络中的设备<br></code></pre></td></tr></table></figure>
+
+<p>于是直接发起 ARP 请求：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">Who has 192.168.14.3?<br>Tell 192.168.14.1<br></code></pre></td></tr></table></figure>
+
+<p>注意：此时主机不会将数据包交给默认网关，而是直接查询目标 IP 的 MAC 地址。</p>
+<h3 id="2-为什么-ARP-请求失败？"><a href="#2-为什么-ARP-请求失败？" class="headerlink" title="2. 为什么 ARP 请求失败？"></a>2. 为什么 ARP 请求失败？</h3><p>实际的 <code>192.168.14.3</code> 位于防火墙后面，并不处于 <code>192.168.14.0/24</code> 所在的二层广播域。</p>
+<p>因此：</p>
+<ul>
+<li>ARP 广播无法到达真正的 <code>192.168.14.3</code>。</li>
+<li>真实目标无法直接响应 ARP 请求。</li>
+<li><code>192.168.14.1</code> 无法获得目标 MAC 地址。</li>
+<li>数据包无法完成二层封装，无法正常发出。</li>
+</ul>
+<p>此时，外联路由器上的静态路由即使已经正常安装，也没有机会发挥作用。</p>
+<p><strong>因为数据包还没有到达外联路由器进行三层路由查表，就已经卡在发送端的 ARP 解析阶段。</strong></p>
+<h3 id="3-开启-Proxy-ARP-后的变化"><a href="#3-开启-Proxy-ARP-后的变化" class="headerlink" title="3. 开启 Proxy ARP 后的变化"></a>3. 开启 Proxy ARP 后的变化</h3><p>外联路由器连接 <code>192.168.14.0/24</code> 的接口开启：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">ip proxy-arp<br></code></pre></td></tr></table></figure>
+
+<p>当路由器收到：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">Who has 192.168.14.3?<br>Tell 192.168.14.1<br></code></pre></td></tr></table></figure>
+
+<p>它会检查路由表，确认存在到达 <code>192.168.14.3</code> 的有效路由，并判断是否满足代理 ARP 条件。</p>
+<p>满足条件后，外联路由器代替目标地址进行应答：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">192.168.14.3 is at AA:BB:CC:DD:EE:FF<br></code></pre></td></tr></table></figure>
+
+<p>其中 <code>AA:BB:CC:DD:EE:FF</code> 是外联路由器连接该网段的接口 MAC 地址。</p>
+<p>于是 <code>192.168.14.1</code> 建立 ARP 缓存：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">192.168.14.3 -&gt; 外联路由器接口 MAC<br></code></pre></td></tr></table></figure>
+
+<p>后续数据包就会被发送到外联路由器。</p>
+<p>外联路由器收到数据包后，查看 IP 目的地址 <code>192.168.14.3</code>，再通过路由表匹配指向防火墙的静态路由，最终将数据包转发给防火墙。</p>
+<h2 id="四、Proxy-ARP-开启后的完整转发流程"><a href="#四、Proxy-ARP-开启后的完整转发流程" class="headerlink" title="四、Proxy ARP 开启后的完整转发流程"></a>四、Proxy ARP 开启后的完整转发流程</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><code class="hljs text">192.168.14.1<br>      |<br>      | ① ARP 查询 192.168.14.3<br>      |<br>      v<br>外联路由器<br>      |<br>      | ② Proxy ARP 应答<br>      |    使用自己的接口 MAC<br>      |<br>      v<br>192.168.14.1<br>      |<br>      | ③ 发送 IP 数据包<br>      |    目的 IP：192.168.14.3<br>      |    目的 MAC：外联路由器 MAC<br>      |<br>      v<br>外联路由器<br>      |<br>      | ④ 查找路由表<br>      |    匹配 192.168.14.3/32 静态路由<br>      |<br>      | ⑤ 解析下一跳防火墙 MAC<br>      |<br>      v<br>防火墙<br>      |<br>      v<br>192.168.14.3<br></code></pre></td></tr></table></figure>
+
+<p>这里需要特别注意：</p>
+<ul>
+<li>IP 层目的地址始终是 <code>192.168.14.3</code>。</li>
+<li>第一段二层转发的目的 MAC 是外联路由器接口 MAC。</li>
+<li>第二段二层转发的目的 MAC 是防火墙下一跳接口 MAC。</li>
+</ul>
+<p>Proxy ARP 并没有改变 IP 数据包的目的地址，只是改变了发送端所使用的二层目的 MAC。</p>
+<h2 id="五、四个关键问题进一步分析"><a href="#五、四个关键问题进一步分析" class="headerlink" title="五、四个关键问题进一步分析"></a>五、四个关键问题进一步分析</h2><h3 id="1-静态路由到底有没有生效？"><a href="#1-静态路由到底有没有生效？" class="headerlink" title="1. 静态路由到底有没有生效？"></a>1. 静态路由到底有没有生效？</h3><p>需要区分发送端和外联路由器两个设备。</p>
+<p>发送端 <code>192.168.14.1</code>：</p>
+<ul>
+<li>根据自身掩码判断 <code>.3</code> 属于本地网段。</li>
+<li>直接 ARP 查询 <code>.3</code>。</li>
+<li>不会主动把数据包交给默认网关。</li>
+</ul>
+<p>外联路由器：</p>
+<ul>
+<li>静态路由可能已经正常安装。</li>
+<li>但在没有 Proxy ARP 的情况下，数据包没有到达路由器。</li>
+<li>因此静态路由没有机会参与本次回包转发。</li>
+</ul>
+<p><strong>结论：静态路由可以已经生效，只是数据包在进入路由器之前就被 ARP 解析问题阻断了。</strong></p>
+<h3 id="2-路由器到底解析下一跳-MAC，还是最终目标-MAC？"><a href="#2-路由器到底解析下一跳-MAC，还是最终目标-MAC？" class="headerlink" title="2. 路由器到底解析下一跳 MAC，还是最终目标 MAC？"></a>2. 路由器到底解析下一跳 MAC，还是最终目标 MAC？</h3><p>取决于静态路由的配置形式。</p>
+<p><strong>情况 A：指定下一跳 IP</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">ip route 192.168.14.3 255.255.255.255 10.10.10.2<br></code></pre></td></tr></table></figure>
+
+<p>假设 <code>10.10.10.2</code> 是通过另一个接口可达的防火墙下一跳。</p>
+<p>此时：</p>
+<ul>
+<li>IP 目的地址：192.168.14.3。</li>
+<li>ARP 解析对象：10.10.10.2。</li>
+<li>二层目的 MAC：防火墙下一跳 MAC。</li>
+</ul>
+<p>路由器不会直接 ARP 查询 <code>192.168.14.3</code>。</p>
+<p><strong>情况 B：仅指定出接口</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">ip route 192.168.14.3 255.255.255.255 GigabitEthernet 0/0<br></code></pre></td></tr></table></figure>
+
+<p>这种配置只指定了出接口，没有明确指定 IP 下一跳。</p>
+<p>路由器可能需要直接对最终目的 IP <code>192.168.14.3</code> 进行 ARP 解析。</p>
+<p>如果目标实际不在该接口所在的二层广播域，就可能出现 ARP 解析失败。</p>
+<p>注意：具体行为还取决于厂商实现、接口类型及是否存在其他递归下一跳信息。</p>
+<p><strong>为什么不能直接问防火墙要 192.168.14.3 的 MAC？</strong></p>
+<p>因为 ARP 是二层广播协议，只能在当前二层广播域内传播。</p>
+<p>防火墙后面的虚地址 <code>.3</code> 不在当前广播域，无法收到外联路由器发出的 ARP 广播。</p>
+<p>如果防火墙另有接口直接接入该二层网络并配置相应代理 ARP，则属于另一种情况。</p>
+<h3 id="3-目标-IP-落在直连网段内，是不是导致静态路由被直连路由压制？"><a href="#3-目标-IP-落在直连网段内，是不是导致静态路由被直连路由压制？" class="headerlink" title="3. 目标 IP 落在直连网段内，是不是导致静态路由被直连路由压制？"></a>3. 目标 IP 落在直连网段内，是不是导致静态路由被直连路由压制？</h3><p>不能简单地认为直连路由一定优先于静态路由。</p>
+<p>路由选路首先比较最长前缀匹配（Longest Prefix Match），然后才比较同一前缀长度下的路由优先级等因素。</p>
+<p>例如：</p>
+<table>
+<thead>
+<tr>
+<th>路由</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>192.168.14.0&#x2F;24</td>
+<td>直连路由</td>
+</tr>
+<tr>
+<td>192.168.14.3&#x2F;32</td>
+<td>静态路由</td>
+</tr>
+</tbody></table>
+<p>访问 <code>192.168.14.3</code> 时：</p>
+<ul>
+<li><code>/24</code> 可以匹配。</li>
+<li><code>/32</code> 也可以匹配。</li>
+<li><code>/32</code> 前缀更长，因此优先匹配。</li>
+</ul>
+<p>即使 <code>/32</code> 静态路由的管理距离高于直连路由，最长前缀匹配仍然优先。</p>
+<p>因此，<code>192.168.14.3/32</code> 可以覆盖 <code>192.168.14.0/24</code> 的直连路由。</p>
+<p>但目标地址落在发送端的直连网段内，会产生另一个重要影响：<strong>发送端会直接 ARP 查询最终目的 IP，而不是先将数据包交给默认网关。</strong></p>
+<p>这才是本案例中 Proxy ARP 发挥作用的根本原因。</p>
+<h3 id="4-到底是谁在代替-192-168-14-3-应答？"><a href="#4-到底是谁在代替-192-168-14-3-应答？" class="headerlink" title="4. 到底是谁在代替 192.168.14.3 应答？"></a>4. 到底是谁在代替 192.168.14.3 应答？</h3><p>如果配置是在外联路由器接口下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">ip proxy-arp<br></code></pre></td></tr></table></figure>
+
+<p>那么代理设备就是外联路由器，而不是防火墙。</p>
+<p>过程如下：</p>
+<ol>
+<li>外联路由器收到针对 <code>192.168.14.3</code> 的 ARP 请求。</li>
+<li>检查路由表，确认存在满足代理条件的有效路由。</li>
+<li>使用自己的接口 MAC 地址应答。</li>
+<li>发送端将 <code>192.168.14.3</code> 映射到外联路由器 MAC。</li>
+<li>外联路由器收到数据包后，再通过路由表转发到防火墙。</li>
+</ol>
+<p><strong>Proxy ARP 并不是伪造防火墙的 MAC，而是外联路由器告诉发送端：要访问这个 IP，请先把数据帧交给我。</strong></p>
+<h2 id="六、为什么-1-2-3-4-这类跨网段目标通常不需要-Proxy-ARP？"><a href="#六、为什么-1-2-3-4-这类跨网段目标通常不需要-Proxy-ARP？" class="headerlink" title="六、为什么 1.2.3.4 这类跨网段目标通常不需要 Proxy ARP？"></a>六、为什么 1.2.3.4 这类跨网段目标通常不需要 Proxy ARP？</h2><p>假设发送端仍然是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">192.168.14.1/24<br></code></pre></td></tr></table></figure>
+
+<p>分别访问：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">192.168.14.3<br>1.2.3.4<br></code></pre></td></tr></table></figure>
+
+<p>两者的行为存在本质区别：</p>
+<table>
+<thead>
+<tr>
+<th>比较项目</th>
+<th>192.168.14.3</th>
+<th>1.2.3.4</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是否属于发送端直连网段</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>发送端认为目标在哪里</td>
+<td>本地二层网络</td>
+<td>远端网络</td>
+</tr>
+<tr>
+<td>发送端是否直接 ARP 查询目标 IP</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>发送端 ARP 查询对象</td>
+<td>192.168.14.3</td>
+<td>默认网关 IP</td>
+</tr>
+<tr>
+<td>是否先经过默认网关</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>是否通常需要 Proxy ARP</td>
+<td>在本案例中需要</td>
+<td>不需要</td>
+</tr>
+</tbody></table>
+<p>对于 <code>1.2.3.4</code>：</p>
+<p>发送端判断目标不属于本地网段，于是直接将数据包交给默认网关，并 ARP 查询默认网关的 MAC。</p>
+<p>外联路由器收到数据包后，再查找 <code>1.2.3.4</code> 对应的路由，按照下一跳进行转发。</p>
+<p>对于 <code>192.168.14.3</code>：</p>
+<p>发送端认为目标就在本地网段，直接 ARP 查询 <code>.3</code>，绕过了默认网关。</p>
+<p>因此，两个地址即使都配置了静态路由，发送端的行为也可能完全不同。</p>
+<p><strong>核心区别在于发送端的本地子网判断，而不是静态路由本身。</strong></p>
+<h2 id="七、Proxy-ARP-的一般触发条件"><a href="#七、Proxy-ARP-的一般触发条件" class="headerlink" title="七、Proxy ARP 的一般触发条件"></a>七、Proxy ARP 的一般触发条件</h2><p>Proxy ARP 通常需要满足以下条件：</p>
+<ol>
+<li>路由器收到某个接口上的 ARP 请求。</li>
+<li>ARP 查询的目标 IP 不是路由器自身的接口 IP。</li>
+<li>路由表存在到目标 IP 的有效路由。</li>
+<li>路由器能够通过其他接口（通常是不同于接收 ARP 请求的接口）到达目标 IP。</li>
+<li>接收 ARP 请求的接口开启了 Proxy ARP，且没有其他策略阻止应答。</li>
+</ol>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs text">192.168.14.1<br>      |<br>      | 192.168.14.0/24<br>      |<br>外联路由器 G0/0<br>      |<br>      | G0/1<br>      |<br>防火墙 10.10.10.2<br>      |<br>      |<br>192.168.14.3<br></code></pre></td></tr></table></figure>
+
+<p>外联路由器收到来自 G0&#x2F;0 的 ARP 请求后，发现：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs text">192.168.14.3/32<br>    via 10.10.10.2<br>    out-interface G0/1<br></code></pre></td></tr></table></figure>
+
+<p>目标 IP 可以通过 G0&#x2F;1 到达，而 ARP 请求来自 G0&#x2F;0，因此可以在 G0&#x2F;0 上代理应答。</p>
+<p>具体触发条件还应结合设备厂商实现和配置进行确认。</p>
+<h2 id="八、锐捷设备排查方法"><a href="#八、锐捷设备排查方法" class="headerlink" title="八、锐捷设备排查方法"></a>八、锐捷设备排查方法</h2><p>建议从路由表、ARP 表、抓包三个方面验证。</p>
+<h3 id="1-检查路由表"><a href="#1-检查路由表" class="headerlink" title="1. 检查路由表"></a>1. 检查路由表</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">show ip route 192.168.14.3<br></code></pre></td></tr></table></figure>
+
+<p>重点关注：</p>
+<ul>
+<li>最终匹配的是 <code>/32</code> 静态路由还是 <code>/24</code> 直连路由。</li>
+<li>静态路由是否真正安装。</li>
+<li>下一跳是防火墙 IP，还是仅指定出接口。</li>
+<li>下一跳对应的出接口是否与收到 ARP 请求的接口不同。</li>
+</ul>
+<h3 id="2-检查-ARP-表"><a href="#2-检查-ARP-表" class="headerlink" title="2. 检查 ARP 表"></a>2. 检查 ARP 表</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">show arp<br></code></pre></td></tr></table></figure>
+
+<p>分别在开启和关闭 Proxy ARP 的情况下，观察：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">192.168.14.3 -&gt; MAC地址<br></code></pre></td></tr></table></figure>
+
+<p>如果开启 Proxy ARP 后，<code>.3</code> 对应的 MAC 地址就是外联路由器接口 MAC，就可以验证代理 ARP 应答行为。</p>
+<h3 id="3-抓包验证"><a href="#3-抓包验证" class="headerlink" title="3. 抓包验证"></a>3. 抓包验证</h3><p>在 <code>192.168.14.0/24</code> 所在的二层网络抓包。</p>
+<p>首先观察 ARP Request：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">Who has 192.168.14.3?<br>Tell 192.168.14.1<br></code></pre></td></tr></table></figure>
+
+<p>然后观察 ARP Reply：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">Sender IP: 192.168.14.3<br>Sender MAC: 外联路由器接口 MAC<br></code></pre></td></tr></table></figure>
+
+<p>如果抓到这样的报文，就可以直接证明是外联路由器在实施代理 ARP。</p>
+<h2 id="九、最终总结"><a href="#九、最终总结" class="headerlink" title="九、最终总结"></a>九、最终总结</h2><p>整个问题可以归纳为以下因果链：</p>
+<ol>
+<li><code>192.168.14.3</code> 落在发送端 <code>192.168.14.1/24</code> 的本地直连网段内。</li>
+<li>发送端认为 <code>.3</code> 是本地设备，直接 ARP 查询 <code>.3</code>，而不是将数据包交给默认网关。</li>
+<li>真实的 <code>.3</code> 位于防火墙后面，不在当前二层广播域，无法直接响应 ARP。</li>
+<li>外联路由器开启 Proxy ARP 后，代替 <code>.3</code> 使用自己的接口 MAC 应答。</li>
+<li>发送端将数据帧交给外联路由器。</li>
+<li>外联路由器收到数据包后，正常查找路由表，匹配指向防火墙的静态路由。</li>
+<li>外联路由器将数据包转发给防火墙，回包恢复正常。</li>
+</ol>
+<p><strong>最重要的知识点：</strong></p>
+<ul>
+<li>静态路由解决的是路由器收到数据包之后往哪里转发的问题。</li>
+<li>ARP 解决的是二层数据帧应该交给哪个 MAC 地址的问题。</li>
+<li>Proxy ARP 解决的是发送端认为目标 IP 在本地网段、但实际上无法直接找到目标 MAC 时，如何让数据包先交给路由器的问题。</li>
+<li>路由器的静态路由可以已经生效，但发送端没有将数据包交给路由器，导致静态路由没有机会参与转发。</li>
+<li>目标 IP 是否属于发送端直连网段，决定了发送端是直接 ARP 查询目标，还是 ARP 查询默认网关。</li>
+</ul>
+<p><strong>一句话记忆：静态路由决定下一跳，ARP 负责找到下一跳的 MAC，Proxy ARP 则让路由器能够代替远端目标回答 ARP。</strong></p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E7%BD%91%E5%B7%A5/" class="category-chain-item">网工</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E7%BD%91%E5%B7%A5/" class="print-no-link">#网工</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>静态路由与 Proxy ARP：目标地址落在出接口直连网段时的转发问题</div>
+      <div>https://xinhaojin.github.io/2026/12/01/静态路由与 Proxy ARP：目标地址落在出接口直连网段时的转发问题/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>xinhaojin</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月1日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/08/29/traceroute%E7%AC%94%E8%AE%B0/" title="traceroute笔记">
+                        <span class="hidden-mobile">traceroute笔记</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+  
+  
+    <article id="comments" lazyload>
+      
+  <div id="gitalk-container"></div>
+  <script type="text/javascript">
+    Fluid.utils.loadComments('#gitalk-container', function() {
+      Fluid.utils.createCssLink('/css/gitalk.css')
+      Fluid.utils.createScript('https://lib.baomitu.com/gitalk/1.8.0/gitalk.min.js', function() {
+        var options = Object.assign(
+          {"clientID":"Ov23lifvhsymyganMHro","clientSecret":"cdd38ac0c65a95027749446001ebdff7ca7d4ec2","repo":"xinhaojin.github.io","owner":"xinhaojin","admin":"xinhaojin","language":"zh-CN","labels":["Gitalk"],"perPage":10,"pagerDirection":"last","distractionFreeMode":false,"createIssueManually":true,"proxy":"https://cors-anywhere.azm.workers.dev/https://github.com/login/oauth/access_token"},
+          {
+            id: '2468d88f92acbd6d6ce21b6afb9b34f4'
+          }
+        )
+        var gitalk = new Gitalk(options);
+        gitalk.render('gitalk-container');
+      });
+    });
+  </script>
+  <noscript>Please enable JavaScript to view the comments</noscript>
+
+
+    </article>
+  
+
+
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://lib.baomitu.com/mermaid/8.14.0/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default"});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+        次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+        次
+      </span>
+    
+    
+
+  
+
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
