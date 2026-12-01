@@ -27,7 +27,7 @@
 <meta property="og:description" content="Traceroute 核心定义traceroute 是用于逐跳探测数据包从本机到目标 IP 完整三层转发路径的诊断工具。 核心目的：  定位丢包节点 定位延迟突增节点 判断路由转发路径 判断中间防火墙&#x2F;ACL&#x2F;ICMP 管控策略  底层机制：TTL 逐跳递减（与上层协议无关）TTL 转发规则（所有三层设备通用） IP 报文每经过一台三层设备（路由器&#x2F;防火墙三层口），T">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-08-29T06:08:00.000Z">
-<meta property="article:modified_time" content="2026-10-16T01:25:06.098Z">
+<meta property="article:modified_time" content="2026-12-01T11:20:32.497Z">
 <meta property="article:author" content="xinhaojin">
 <meta name="twitter:card" content="summary_large_image">
   
@@ -248,7 +248,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          3k 字
+          2.9k 字
         
       </span>
     
@@ -301,7 +301,7 @@
               <p id="updated-time" class="note note-info" style="">
                 
                   
-                    本文最后更新于 2026年10月16日 上午
+                    本文最后更新于 2026年12月1日 晚上
                   
                 
               </p>
@@ -413,7 +413,7 @@
 <li>反向利用：如果 ICMP 探测能通、TCP 探测从某一跳开始不通，即可精准定位拦截 TCP 流量的 ACL 或防火墙节点</li>
 </ul>
 <p>一句话：企业网、防火墙普遍拦截 UDP 探测、拦截 ICMP 超时，但不会拦截业务 TCP 端口，所以生产排障优先 TCP traceroute。</p>
-<p><strong>Windows 下怎么做 TCP 探测？</strong> 系统自带的 tracert 只支持 ICMP 模式，没有 <code>traceroute -T</code>。可以用我写的开源工具 <a target="_blank" rel="noopener" href="https://github.com/xinhaojin/TCPTrace">TCPTrace</a>：基于 nexttrace 封装的图形化 TCP SYN 路径追踪工具，单文件免安装、双击即用（自动请求管理员权限），输入目标 IP&#x2F;域名和端口即可实时看到逐跳时延与应答率，追踪结束后还会对目标端口做 TCP 握手测试，给出「通 &#x2F; 半通 &#x2F; 不通」判定，并可一键复制纯文本报告贴工单。</p>
+<p><strong>Windows 下怎么做 TCP 探测？</strong> 系统自带的 tracert 只支持 ICMP 模式，没有 <code>traceroute -T</code>。可以用我写的开源工具 <a target="_blank" rel="noopener" href="https://github.com/xinhaojin/PathTrace">PathTrace</a>：Windows 上的极简 traceroute 图形工具。TCP &#x2F; UDP &#x2F; ICMP 三种探测，单文件 exe，无外部依赖。</p>
 <p>另一个方法是 <strong>WSL</strong>：装好 WSL（如 Ubuntu）后，可以直接使用 Linux 原生的 <code>traceroute -T</code>（需要 sudo&#x2F;root 权限）：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-built_in">sudo</span> traceroute -T 目标地址 -p 目标端口<br></code></pre></td></tr></table></figure>
 
